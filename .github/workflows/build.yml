@@ -1,41 +1,32 @@
-{
-  "name": "daftaryar-amlak",
-  "productName": "Daftaryar Amlak",
-  "version": "1.0.0",
-  "description": "دفتریار املاک - حسابرسی مشاورین و دفتر املاک",
-  "author": "Amlak Amri",
-  "license": "UNLICENSED",
-  "private": true,
-  "main": "main.cjs",
-  "scripts": {
-    "start": "electron .",
-    "pack": "electron-builder --win --x64 --dir --publish never",
-    "dist": "electron-builder --win nsis --x64 --publish never"
-  },
-  "devDependencies": {
-    "electron": "45.8.2",
-    "electron-builder": "26.0.12"
-  },
-  "build": {
-    "appId": "ir.amlakamri.daftaryar",
-    "productName": "Daftaryar Amlak",
-    "asar": true,
-    "npmRebuild": false,
-    "directories": { "output": "release" },
-    "files": ["main.cjs", "package.json", "dist/**/*"],
-    "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "executableName": "DaftaryarAmlak"
-    },
-    "nsis": {
-      "artifactName": "DaftaryarAmlak-Setup-${version}.${ext}",
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "دفتریار املاک",
-      "deleteAppDataOnUninstall": false
-    }
-  }
-}
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows installer
+        run: npm run dist
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DaftaryarAmlak-Setup
+          path: release/*.exe
+          if-no-files-found: error
